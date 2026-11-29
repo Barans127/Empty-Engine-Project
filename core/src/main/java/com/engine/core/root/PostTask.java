@@ -1,10 +1,10 @@
-package com.engine.root;
+package com.engine.core.root;
 
-import com.engine.ui.controls.TopPainter;
-import com.engine.ui.listeners.MainDraw;
+import com.engine.core.EndOfFrameQueue;
+import com.engine.core.EndOfFrameTask;
 
 /** post a task with given time. It will be executed on main thread. */
-public class PostTask implements MainDraw {
+public class PostTask implements EndOfFrameTask {
     private int time;
     private int currentTime;
 
@@ -19,13 +19,13 @@ public class PostTask implements MainDraw {
 
     /** is a task posted */
     public boolean isPosted(){
-        return TopPainter.containsMainDraw(this);
+        return EndOfFrameQueue.containsMainDraw(this);
     }
 
     /** Executes runnable after given time. Time in milliseconds. */
     public void post(){
         currentTime = getMillisTime();
-        TopPainter.addPaintOnTop(this);
+        EndOfFrameQueue.addPaintOnTop(this);
     }
 
     /** Executes runnable after given time. Time in milliseconds. */
@@ -57,7 +57,7 @@ public class PostTask implements MainDraw {
 
     /** Cancel task if it is posted. */
     public void cancel(){
-        TopPainter.removeTopPaint(this);
+        EndOfFrameQueue.removeTopPaint(this);
     }
 
     protected void run(){
@@ -73,15 +73,15 @@ public class PostTask implements MainDraw {
     }
 
     @Override
-    public void draw() {
+    public void tick() {
         if (currentTime + time < getMillisTime()){
-            TopPainter.removeTopPaint(this);
+            EndOfFrameQueue.removeTopPaint(this);
             run();
         }
     }
 
     @Override
-    public boolean drop(int reason) {
+    public boolean shouldKeep(int reason) {
         return true;
     }
 }

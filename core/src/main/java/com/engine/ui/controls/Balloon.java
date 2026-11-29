@@ -4,12 +4,13 @@ import com.badlogic.gdx.math.Vector2;
 import com.engine.animations.Counter;
 import com.engine.core.Engine;
 import com.engine.core.MoreUtils;
-import com.engine.ui.listeners.MainDraw;
+import com.engine.core.EndOfFrameQueue;
+import com.engine.core.EndOfFrameTask;
 
 /**
  * implemantation for ballon pop up.
  */
-public abstract class Balloon implements MainDraw{
+public abstract class Balloon implements EndOfFrameTask {
     private int dropLevel = 3;
     private Vector2 position;
     private float offsetX, offsetY;
@@ -37,7 +38,7 @@ public abstract class Balloon implements MainDraw{
                     hiding(currentValue);
                     if (currentValue == 0){ // baige darba.
 //                        tint.a = oldA;
-                        TopPainter.removeTopPaint(Balloon.this);
+                        EndOfFrameQueue.removeTopPaint(Balloon.this);
                         onHide();
                     }
                 }
@@ -196,7 +197,7 @@ public abstract class Balloon implements MainDraw{
 
     /** @return true if this balloon is currently visible. */
     public boolean isShown(){
-        return TopPainter.containsMainDraw(this);
+        return EndOfFrameQueue.containsMainDraw(this);
     }
 
     /** @return current animation progress. if animation is not in progress than value of 1 will be returned */
@@ -252,7 +253,7 @@ public abstract class Balloon implements MainDraw{
     }
 
     @Override
-    public final void draw() {
+    public final void tick() {
         Engine p = Engine.getInstance();
         if (isTime){
             if (time + last < p.millis()){
@@ -287,7 +288,7 @@ public abstract class Balloon implements MainDraw{
     }
 
     @Override
-    public boolean drop(int reason) { // dropins visi.
+    public boolean shouldKeep(int reason) { // dropins visi.
         if (reason > dropLevel-1){
             return true;
         }
@@ -304,7 +305,7 @@ public abstract class Balloon implements MainDraw{
     }
 
     public final void show(){
-        if (TopPainter.containsMainDraw(this)){
+        if (EndOfFrameQueue.containsMainDraw(this)){
             return; // jau yra.
         }
         if (isTime){
@@ -322,7 +323,7 @@ public abstract class Balloon implements MainDraw{
 //        oldA = tint.a;
         if (animatingTime > 0)
             count.startCount(0, 1, animatingTime);
-        TopPainter.addPaintOnTop(this);
+        EndOfFrameQueue.addPaintOnTop(this);
         onShow();
     }
 
@@ -333,7 +334,7 @@ public abstract class Balloon implements MainDraw{
 //        }else {
 //            oldA = tint.a;
 //        }
-        if (!TopPainter.containsMainDraw(this)){
+        if (!EndOfFrameQueue.containsMainDraw(this)){
             return; // jeigu nera tai nedarom dar karta hide.
         }
         if (animatingTime > 0) {
@@ -346,7 +347,7 @@ public abstract class Balloon implements MainDraw{
             if (countT)
                 count.startCount(1, 0, animatingTime);
         }else {
-            TopPainter.removeTopPaint(this);
+            EndOfFrameQueue.removeTopPaint(this);
             onHide();
         }
     }

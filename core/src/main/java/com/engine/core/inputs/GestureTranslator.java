@@ -1,13 +1,14 @@
-package com.engine.root;
+package com.engine.core.inputs;
 
 import com.badlogic.gdx.input.GestureDetector.GestureListener;
 import com.badlogic.gdx.math.Vector2;
+import com.engine.core.root.GdxWrapper;
 
 /** Translation from gestures. usually from touchscreens. */
 public class GestureTranslator implements GestureListener {
     private final GdxWrapper p;
 
-    GestureTranslator(GdxWrapper p) {
+    public GestureTranslator(GdxWrapper p) {
         this.p = p;
     }
 

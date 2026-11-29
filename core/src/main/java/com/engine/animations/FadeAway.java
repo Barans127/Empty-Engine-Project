@@ -5,13 +5,13 @@ import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.engine.core.Engine;
 import com.engine.core.Resources;
 import com.engine.ui.controls.Form;
-import com.engine.ui.controls.TopPainter;
+import com.engine.core.EndOfFrameQueue;
 import com.engine.ui.controls.Window;
-import com.engine.ui.listeners.MainDraw;
+import com.engine.core.EndOfFrameTask;
 
 /** Animation switch between Engine Windows. Usually between Forms.
  * This is fade out switch. Means forms will be switched by fading one out and fading one in.*/
-public class FadeAway implements SwitchAnimation, MainDraw {
+public class FadeAway implements SwitchAnimation, EndOfFrameTask {
     private int newState;
     private final Engine p = Engine.getInstance();
     //	private boolean start, inform;
@@ -36,7 +36,7 @@ public class FadeAway implements SwitchAnimation, MainDraw {
 //		oldState = Engine.getActiveFormId();
 //		Engine.changeState(animationIndex);
         start = true;
-        TopPainter.addPaintOnTop(this);
+        EndOfFrameQueue.addPaintOnTop(this);
 //		inform = true;
         filler = 0;
 
@@ -61,7 +61,7 @@ public class FadeAway implements SwitchAnimation, MainDraw {
     public void fixAction() {}
 
     @Override
-    public void draw() {
+    public void tick() {
         float expectedTimeFrame = 60f;
         final float speed = 15 * expectedTimeFrame; // animacijos greitis.
         if (start) {
@@ -79,7 +79,7 @@ public class FadeAway implements SwitchAnimation, MainDraw {
         } else if (filler > 0) {
             filler -= speed * Gdx.graphics.getDeltaTime();
         } else {
-            TopPainter.removeTopPaint(this);
+            EndOfFrameQueue.removeTopPaint(this);
             currentForm = null;
         }
 
@@ -99,7 +99,7 @@ public class FadeAway implements SwitchAnimation, MainDraw {
     }
 
     @Override
-    public boolean drop(int reason) {
+    public boolean shouldKeep(int reason) {
         return true; // visada turi veikt.
     }
 }

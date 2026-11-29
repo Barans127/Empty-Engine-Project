@@ -2,11 +2,11 @@ package com.engine.animations;
 
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.engine.core.Engine;
-import com.engine.ui.controls.TopPainter;
-import com.engine.ui.listeners.MainDraw;
+import com.engine.core.EndOfFrameQueue;
+import com.engine.core.EndOfFrameTask;
 
 /** Shakes camera. Creates effect as earth quake or something that was hit very hard. */
-public class CameraShaker implements MainDraw {
+public class CameraShaker implements EndOfFrameTask {
     // para
     private OrthographicCamera camera;
     private int shakeTime = 200; // kiek laiko truks viskas.
@@ -73,10 +73,10 @@ public class CameraShaker implements MainDraw {
         this.yAxis = yAxis;
     }
 
-    /** this effect uses {@link MainDraw} to shake. This effect can be cancelled by some reasons. Set reason to prevent
+    /** this effect uses {@link EndOfFrameTask} to shake. This effect can be cancelled by some reasons. Set reason to prevent
      * cancellation or to cancel on some events. Default: always cancel from anything.
      * -1: uninterruptible, will not be cancelled by anything.
-     * 0: can be cancelled only if user called {@link TopPainter#release()} method.
+     * 0: can be cancelled only if user called {@link EndOfFrameQueue#release()} method.
      * 1: can be cancelled by user drop or form change drop.
      * 2: will be cancelled on any event.*/
     public void setDropReason(int dropReason){
@@ -144,7 +144,7 @@ public class CameraShaker implements MainDraw {
             return; // ner ka pradet.
         }
         isShaking = true;
-        TopPainter.addPaintOnTop(this);
+        EndOfFrameQueue.addPaintOnTop(this);
         lastTime = getMillisTime();
         time = shakeTime;
         intensityTime = 0; // kad iskart reaguotu.
@@ -173,7 +173,7 @@ public class CameraShaker implements MainDraw {
             lastTime = getMillisTime();
 
             firstTime = true;
-            TopPainter.addPaintOnTop(this);
+            EndOfFrameQueue.addPaintOnTop(this);
         }
     }
 
@@ -209,7 +209,7 @@ public class CameraShaker implements MainDraw {
     }
 
     @Override
-    public void draw() {
+    public void tick() {
         if (isShaking){
             int clock = getMillisTime();
             time -= clock - lastTime; // atimam kiek praejo. Sitaip perdaryta, kad butu galima nutraukt ir test shakinima lyg niekur nieko.
@@ -237,12 +237,12 @@ public class CameraShaker implements MainDraw {
 
             jumpCamera(jump);
         }else { // is not shaking? Metam is sarasu.
-            TopPainter.removeTopPaint(this);
+            EndOfFrameQueue.removeTopPaint(this);
         }
     }
 
     @Override
-    public boolean drop(int reason) {
+    public boolean shouldKeep(int reason) {
         if (reason <= dropReason){
             stop(); // drop atveju reik kompensuot ta puse suolio, kuri padare. Grazint kamera i vieta. Cia tai ir atliksim.
             return true;

@@ -10,7 +10,7 @@ import com.engine.ui.controls.views.ScrollView;
 import com.engine.ui.controls.widgets.Button;
 import com.engine.ui.controls.widgets.Label;
 import com.engine.ui.listeners.ClickListener;
-import com.engine.root.GdxWrapper;
+import com.engine.core.root.GdxWrapper;
 
 /** Used to show errors without halting the app. Now it is not used. */
 @Deprecated

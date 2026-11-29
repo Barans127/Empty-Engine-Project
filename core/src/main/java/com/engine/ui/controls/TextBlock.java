@@ -6,8 +6,8 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.Align;
 import com.engine.core.MoreUtils;
-import com.engine.root.GdxWrapper;
-import com.engine.root.TextContainer;
+import com.engine.core.root.GdxWrapper;
+import com.engine.core.root.TextContainer;
 
 /**
  * Interface with bounds and text in it.

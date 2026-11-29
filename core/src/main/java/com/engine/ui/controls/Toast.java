@@ -2,17 +2,14 @@ package com.engine.ui.controls;
 
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.utils.Align;
-import com.engine.core.Engine;
-import com.engine.core.ErrorMenu;
-import com.engine.core.MoreUtils;
-import com.engine.core.Resources;
+import com.engine.core.*;
 import com.engine.ui.controls.toastAnimation.ToastDropAnimation;
 import com.engine.ui.controls.widgets.Label;
 import com.engine.ui.controls.widgets.SymbolButton;
-import com.engine.ui.listeners.MainDraw;
+import com.engine.core.EndOfFrameTask;
 
 /** Show some information to a user for a limited amount of time. Like alerts, achievement unlocks etc. */
-public class Toast implements MainDraw {
+public class Toast implements EndOfFrameTask {
     /** default toast text style. Values can be changed in config file or directly here. */
     public static final ToastTextStyle TOAST_TEXT_STYLE = new ToastTextStyle();
     /** default toast symbol style. Values can be changed in config file or directly here. */
@@ -97,7 +94,7 @@ public class Toast implements MainDraw {
 
     /** show toast. */
     public void show(){
-        TopPainter.addToast(this); // tiesiog idedam i sarasa.
+        EndOfFrameQueue.addToast(this); // tiesiog idedam i sarasa.
 //        animation.appear();
 //        time = Engine.getInstance().millis();
     }
@@ -109,7 +106,7 @@ public class Toast implements MainDraw {
 
     /** completely removes toast from screen (no animation disappears immediately). */
     public void clearToast(){
-        TopPainter.removeToast(this);
+        EndOfFrameQueue.removeToast(this);
     }
 
     /** removes all controls from host. */
@@ -354,7 +351,7 @@ public class Toast implements MainDraw {
     }
 
     @Override
-    public final void draw() {
+    public final void tick() {
         // piesimas
         background();
         host.fixHandle();
@@ -368,7 +365,7 @@ public class Toast implements MainDraw {
     }
 
     @Override
-    public boolean drop(int reason) { // nenaudojamas
+    public boolean shouldKeep(int reason) { // nenaudojamas
         return false;
     } // toast dropo nebus.
 

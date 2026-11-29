@@ -6,9 +6,8 @@ import com.badlogic.gdx.utils.Disposable;
 import com.engine.animations.FadeAway;
 import com.engine.animations.SwitchAnimation;
 import com.engine.core.ErrorMenu.ErrorType;
-import com.engine.ui.controls.TopPainter;
 import com.engine.ui.controls.Window;
-import com.engine.root.GdxWrapper;
+import com.engine.core.root.GdxWrapper;
 
 import java.util.HashMap;
 import java.util.Set;
@@ -29,7 +28,7 @@ public class Engine extends GdxWrapper {
 	// Meniu. siaip tai formos cia.
 	private Window[] menu; // visi meniu
 	private HashMap<String, Integer> menuMaps; // meniu ids.
-	private TopPainter topper;
+	private EndOfFrameQueue topper;
 
 	// test
 //	private float minFps = 60f, maxFps = 0f;
@@ -62,7 +61,7 @@ public class Engine extends GdxWrapper {
 	private Engine(){ } // nieks nekurs daugiau instanciju.
 
     /** Inside workings. Will do nothing. Ignore this method. */
-	public void setTopper(TopPainter e){
+	public void setTopper(EndOfFrameQueue e){
 		if (topper == null){
 			topper = e;
 		}
@@ -71,7 +70,7 @@ public class Engine extends GdxWrapper {
 	@Override
 	public void setup() { // init
 //		int laikas = millis();
-		TopPainter.initialize();
+		EndOfFrameQueue.initialize();
 //		err = new ErrorMenu(); // nereik jo uzkraut, uzkrausim tik kai reiks jo.
 		debug = Resources.getProperty("debug", "0").equals("1");
 //		err = new ErrorMenu(); // error langas...

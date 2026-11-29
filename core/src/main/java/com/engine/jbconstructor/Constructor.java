@@ -7,7 +7,7 @@ import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.engine.core.ErrorMenu;
 import com.engine.core.ImagesLoader;
 import com.engine.core.Resources;
-import com.engine.root.GdxWrapper;
+import com.engine.core.root.GdxWrapper;
 
 /** Decodes JBConstructor files. Loads resources and holds templates which can be used to build forms.
  * It does not use {@link com.badlogic.gdx.utils.Disposable} to dispose resources as it uses {@link com.engine.core.Resources} class

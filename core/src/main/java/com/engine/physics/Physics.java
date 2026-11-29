@@ -16,7 +16,7 @@ import com.badlogic.gdx.utils.Disposable;
 import com.engine.core.Engine;
 import com.engine.core.ErrorMenu;
 import com.engine.core.Resources;
-import com.engine.root.GdxWrapper;
+import com.engine.core.root.GdxWrapper;
 
 /** box2d physics. There are two ways to determine collision. One use global listener {@link ContactListener} provided from box2d.
  * Other, set body user data with {@link TouchEvent} instance. If you set user data on body with {@link TouchEvent} instance then

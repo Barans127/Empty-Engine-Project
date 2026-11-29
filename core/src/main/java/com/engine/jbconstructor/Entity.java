@@ -11,11 +11,12 @@ import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TransformDrawable;
 import com.engine.core.Engine;
 import com.engine.core.MoreUtils;
+import com.engine.core.root.SoundController;
 import com.engine.ui.controls.Window;
 import com.engine.ui.listeners.DrawListener;
 import com.engine.ui.listeners.SoundFrustum;
 import com.engine.physics.Physics;
-import com.engine.root.GdxWrapper;
+import com.engine.core.root.GdxWrapper;
 
 /** Single image or animation with physics polygons or not. */
 public class Entity {
@@ -308,7 +309,7 @@ public class Entity {
 
     /* veikimas, restartinimas, handlinimas */
 
-    /** Calls frustum's {@link SoundFrustum#stop()} method. Prevents sound being mute when all sounds are stopped (by {@link com.engine.root.SoundController} etc)
+    /** Calls frustum's {@link SoundFrustum#stop()} method. Prevents sound being mute when all sounds are stopped (by {@link SoundController} etc)
      *  and frustum is not aware of it (it kinda restarts it). */
     public void stopSoundFrustum(){
         if (soundFrustum != null){

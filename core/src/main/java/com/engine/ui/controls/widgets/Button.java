@@ -5,7 +5,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.utils.Align;
 import com.engine.core.Resources;
 import com.engine.ui.controls.TextBlock;
-import com.engine.root.GdxWrapper;
+import com.engine.core.root.GdxWrapper;
 
 public class Button extends TextBlock{
 

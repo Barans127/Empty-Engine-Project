@@ -1,4 +1,4 @@
-package com.engine.root;
+package com.engine.core.root;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;

@@ -8,14 +8,12 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.engine.animations.spriter.SpriterDrawable;
 import com.engine.ui.controls.Form;
-import com.engine.ui.controls.TopPainter;
 import com.engine.ui.controls.Window;
 import com.engine.ui.controls.widgets.LoadIcon;
 import com.engine.ui.controls.widgets.ProgressBar;
-import com.engine.ui.listeners.MainDraw;
 
 /** This class allows images to be added to Resources list, and load images few images per frame to avoid freezing main thread */
-public class ImagesLoader implements MainDraw{
+public class ImagesLoader implements EndOfFrameTask {
     // info del krovimo.
     private int imgPerFrame = 3;
     private Array<String> names, paths;
@@ -129,7 +127,7 @@ public class ImagesLoader implements MainDraw{
 //        if (progressBar != null){
 //            progressBar.reset(0f); // pradesim kraut.
 //        }
-        TopPainter.addPaintOnTop(this);
+        EndOfFrameQueue.addPaintOnTop(this);
         if (showLoadingIcon){
             Window e = Engine.getInstance().getActiveForm();
             if (e instanceof Form){
@@ -430,7 +428,7 @@ public class ImagesLoader implements MainDraw{
     }
 
     @Override
-    public void draw() {
+    public void tick() {
         if (loadImg){
             int count = imgPerFrame;
             for (int a = paths.size-1, b = 0; a >= 0 && b < count; a--, b++){
@@ -470,7 +468,7 @@ public class ImagesLoader implements MainDraw{
             if (loadIcon.getController() != null){
                 loadIcon.getController().removeControl(loadIcon);
             }
-            TopPainter.removeTopPaint(this);
+            EndOfFrameQueue.removeTopPaint(this);
             if (loaderListener != null)
                 loaderListener.onFinishLoading();
             if (windowToSwitch != null) {
@@ -482,7 +480,7 @@ public class ImagesLoader implements MainDraw{
     }
 
     @Override
-    public boolean drop(int reason) {
+    public boolean shouldKeep(int reason) {
         return true; // img krovimo nestabdysim.
     }
 

@@ -12,10 +12,10 @@ import com.badlogic.gdx.utils.Align;
 import com.engine.core.MoreUtils;
 import com.engine.ui.controls.Balloon;
 import com.engine.ui.controls.TextBlock;
-import com.engine.ui.controls.TopPainter;
+import com.engine.core.EndOfFrameQueue;
 import com.engine.ui.controls.Window;
-import com.engine.root.GdxWrapper;
-import com.engine.root.TextContainer;
+import com.engine.core.root.GdxWrapper;
+import com.engine.core.root.TextContainer;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -534,7 +534,7 @@ public class ComboBox extends TextBlock {
 				if (opened) {
 					v.getForm().removeTopItem(this);
 				}
-				TopPainter.removeInputsListener(ComboBox.this);
+				EndOfFrameQueue.removeInputsListener(ComboBox.this);
 				opened = false;
 			}
 		}
@@ -699,7 +699,7 @@ public class ComboBox extends TextBlock {
 //				setPosition(pos.x + v.getOffsetX(), pos.y + v.getOffsetY()); // kad suprastu kur nuscrollintas yra.
 				setBarPlace();
 				show();
-				TopPainter.addInputsListener(ComboBox.this);
+				EndOfFrameQueue.addInputsListener(ComboBox.this);
 				listIsOpening = false;
 			}
 			offset = 0;

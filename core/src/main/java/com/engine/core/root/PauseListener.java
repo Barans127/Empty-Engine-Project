@@ -1,4 +1,4 @@
-package com.engine.root;
+package com.engine.core.root;
 
 /** Pause listeners, when app is paused. For android -> when user switches to different app this
  * will be called. */

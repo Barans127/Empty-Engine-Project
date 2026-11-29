@@ -14,7 +14,7 @@ import com.badlogic.gdx.utils.CharArray;
 import com.engine.core.MoreUtils;
 import com.engine.core.Resources;
 import com.engine.ui.controls.TextBlock;
-import com.engine.root.GdxWrapper;
+import com.engine.core.root.GdxWrapper;
 
 import static com.badlogic.gdx.Gdx.input;
 

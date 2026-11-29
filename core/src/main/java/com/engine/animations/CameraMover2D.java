@@ -6,8 +6,8 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.engine.core.Engine;
-import com.engine.ui.controls.TopPainter;
-import com.engine.ui.listeners.MainDraw;
+import com.engine.core.EndOfFrameQueue;
+import com.engine.core.EndOfFrameTask;
 
 /** Update to {@link CameraSlider}. Reworked inside workings to be more efficient.
  * This class enables animated camera movement. It can:
@@ -15,7 +15,7 @@ import com.engine.ui.listeners.MainDraw;
  * -Follow a point.
  * -Just move to a given direction.
  * All moving is smooth and no teleporting. Only moving through x and y axis.*/
-public class CameraMover2D implements MainDraw {
+public class CameraMover2D implements EndOfFrameTask {
     private OrthographicCamera camera;
 
     /* Stats for camera. Can be modified by user. */
@@ -185,7 +185,7 @@ public class CameraMover2D implements MainDraw {
 
     // This method is called at the end of each timeframe. Here updating camera pos, speed etc...
     @Override
-    public void draw() {
+    public void tick() {
         if (isMoving){
             switch (cameraMoveStyle){
                 case MoveToPoint:
@@ -209,14 +209,14 @@ public class CameraMover2D implements MainDraw {
                     break;
             }
         }else {
-            TopPainter.removeTopPaint(this);
+            EndOfFrameQueue.removeTopPaint(this);
             speed.setZero(); // Remove any speed, camera is not moving anymore.
         }
     }
 
     // Any drop will stop camera. It could be form change, PopUp show up or user called drop.
     @Override
-    public boolean drop(int reason) {
+    public boolean shouldKeep(int reason) {
         stop(true);
         return false;
     }
@@ -285,7 +285,7 @@ public class CameraMover2D implements MainDraw {
         // Resetting camera cords.
         // It might lose cords while this mover was not active.
         cameraCords.set(camera.position.x, camera.position.y);
-        TopPainter.addPaintOnTop(this); // It will not add second time same instance.
+        EndOfFrameQueue.addPaintOnTop(this); // It will not add second time same instance.
 
         cameraMoveStyle = CameraMoveStyle.MoveInDirection;
     }

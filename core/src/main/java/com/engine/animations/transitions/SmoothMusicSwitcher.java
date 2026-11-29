@@ -1,8 +1,8 @@
 package com.engine.animations.transitions;
 
 import com.engine.core.Engine;
-import com.engine.root.PostTask;
-import com.engine.root.SoundController;
+import com.engine.core.root.PostTask;
+import com.engine.core.root.SoundController;
 
 /** Manages music switch. Smooth switch. switch off first music and then runs other. */
 public class SmoothMusicSwitcher {

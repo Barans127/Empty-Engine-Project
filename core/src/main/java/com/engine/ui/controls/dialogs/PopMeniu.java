@@ -5,15 +5,15 @@ import com.badlogic.gdx.math.Vector2;
 import com.engine.core.ErrorMenu;
 import com.engine.ui.controls.Balloon;
 import com.engine.ui.controls.Form;
-import com.engine.ui.controls.Inputs;
+import com.engine.core.inputs.InputsInterceptor;
 import com.engine.ui.controls.ControlHost;
-import com.engine.ui.controls.TopPainter;
+import com.engine.core.EndOfFrameQueue;
 import com.engine.ui.controls.Window;
 import com.engine.ui.controls.views.Panel;
-import com.engine.root.GdxWrapper;
+import com.engine.core.root.GdxWrapper;
 
 /** This class allows to call balloon with interfaces in it. */
-public class PopMeniu extends Balloon implements Inputs {
+public class PopMeniu extends Balloon implements InputsInterceptor {
     private Panel controller;
 //    private boolean lastReact;
     private Form form; // used to determine reaction.
@@ -83,7 +83,7 @@ public class PopMeniu extends Balloon implements Inputs {
             ((Form) form).addOnTop(this);
             this.form = (Form) form;
         }
-        TopPainter.addInputsListener(this);
+        EndOfFrameQueue.addInputsListener(this);
     }
 
     @Override
@@ -94,7 +94,7 @@ public class PopMeniu extends Balloon implements Inputs {
         if (form instanceof Form){
             ((Form) form).removeTopItem(this);
         }
-        TopPainter.removeInputsListener(this);
+        EndOfFrameQueue.removeInputsListener(this);
     }
 
     /* implemented methods. */

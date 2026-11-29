@@ -10,8 +10,8 @@ import com.engine.core.Resources;
 import com.engine.ui.controls.Balloon;
 import com.engine.ui.controls.Field;
 import com.engine.ui.controls.Control;
-import com.engine.root.GdxWrapper;
-import com.engine.root.TextContainer;
+import com.engine.core.root.GdxWrapper;
+import com.engine.core.root.TextContainer;
 
 /**
  * Simple controller tip.

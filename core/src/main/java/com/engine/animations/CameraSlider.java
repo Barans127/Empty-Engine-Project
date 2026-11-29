@@ -7,14 +7,14 @@ import com.badlogic.gdx.math.Vector2;
 import com.engine.core.Engine;
 import com.engine.core.ErrorMenu;
 import com.engine.core.MoreUtils;
-import com.engine.ui.controls.TopPainter;
-import com.engine.ui.listeners.MainDraw;
+import com.engine.core.EndOfFrameQueue;
+import com.engine.core.EndOfFrameTask;
 
 /**
  * This class enables easy way to move camera through world. It can follow a point ( {@link Vector2} instance). Move to given point or just move to
  * given direction. Bounds can be set to avoid camera crossing it. This class does not teleport camera, camera moves through world.
  */
-public class CameraSlider implements MainDraw{
+public class CameraSlider implements EndOfFrameTask {
     /*
     Ribos neleidziancios iseit kamerai is ribu
     Judejimas i nurodyta taska
@@ -245,7 +245,7 @@ public class CameraSlider implements MainDraw{
 
     private void startMoving(){
         isMoving = true;
-        TopPainter.addPaintOnTop(this);
+        EndOfFrameQueue.addPaintOnTop(this);
         countMovingAngle();
     }
 
@@ -331,7 +331,7 @@ public class CameraSlider implements MainDraw{
     /* implemented metodai */
 
     @Override
-    public void draw() {
+    public void tick() {
         if (isMoving){
 //            boolean moved = false;
             float pointX = point.x + offsetX, pointY = point.y + offsetY;
@@ -405,14 +405,14 @@ public class CameraSlider implements MainDraw{
                 camera.update();
             }
         }else {
-            TopPainter.removeTopPaint(this);
+            EndOfFrameQueue.removeTopPaint(this);
             if (accelerationTime != 0)
                 acceleration = 0; // nuresetinam, nes saus i prieki.
         }
     }
 
     @Override
-    public boolean drop(int reason) {
+    public boolean shouldKeep(int reason) {
         isMoving = false;
         if (accelerationTime != 0)
             acceleration = 0; // nuresetinam, nes saus i prieki.
