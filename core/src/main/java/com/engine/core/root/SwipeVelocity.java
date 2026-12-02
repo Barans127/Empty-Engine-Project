@@ -1,16 +1,16 @@
-package com.engine.root;
+package com.engine.core.root;
 
 import com.badlogic.gdx.math.Vector2;
 import com.engine.core.MoreUtils;
-import com.engine.ui.controls.TopPainter;
-import com.engine.ui.listeners.MainDraw;
+import com.engine.core.EndOfFrameQueue;
+import com.engine.core.EndOfFrameTask;
 
 /**
  * Swipe velocity after user swipe. It creates animation that it is still going.
  * Still in development...
  */
 
-public class SwipeVelocity implements MainDraw{
+public class SwipeVelocity implements EndOfFrameTask {
     private final Vector2 velocity, rez;
     private float damping, maxSpeed;
     private boolean isMoving;
@@ -56,24 +56,24 @@ public class SwipeVelocity implements MainDraw{
         isNegativeY = velocityY >= 0 ? -1 : 1;
         velocity.set(MoreUtils.abs(velocityX), MoreUtils.abs(velocityY));
         isMoving = true;
-        TopPainter.addPaintOnTop(this);
+        EndOfFrameQueue.addPaintOnTop(this);
         return false;
     }
 
     @Override
-    public void draw() {
+    public void tick() {
         if (isMoving){
             float x, y;
             x = velocity.x - damping;
             y = velocity.y - damping;
 
         }else {
-            TopPainter.removeTopPaint(this);
+            EndOfFrameQueue.removeTopPaint(this);
         }
     }
 
     @Override
-    public boolean drop(int reason) {
+    public boolean shouldKeep(int reason) {
         return true;
     }
 

@@ -1,12 +1,13 @@
-package com.engine.root;
+package com.engine.core.inputs;
 
-import com.badlogic.gdx.InputProcessor;
+import com.badlogic.gdx.InputAdapter;
+import com.engine.core.root.GdxWrapper;
 
 /** Handling desktop inputs. Key presses and mouse movement. Touch inputs and gestures are handled in gestureDetector. */
-public class InputTranslator implements InputProcessor {
+public class DesktopInputTranslator extends InputAdapter {
 	private final GdxWrapper p;
 
-	public InputTranslator(GdxWrapper p) {
+	public DesktopInputTranslator(GdxWrapper p) {
 		this.p = p;
 	}
 
@@ -35,23 +36,4 @@ public class InputTranslator implements InputProcessor {
 	public boolean scrolled(float amountX, float amountY){
         return p.scrolled(amountX, amountY);
     }
-
-    /* These are handled by gesture detector, so not handling it here. */
-    @Override
-    public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-        return false;
-    }
-
-    @Override
-    public boolean touchUp(int screenX, int screenY, int pointer, int button) {
-        return false;
-    }
-
-    @Override
-    public boolean touchDragged(int screenX, int screenY, int pointer) {
-        return false;
-    }
-
-    @Override
-    public boolean touchCancelled(int screenX, int screenY, int pointer, int button) { return false; }
 }

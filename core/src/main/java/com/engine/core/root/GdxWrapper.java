@@ -1,15 +1,8 @@
-package com.engine.root;
+package com.engine.core.root;
 
-import com.badlogic.gdx.ApplicationAdapter;
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
-import com.badlogic.gdx.InputMultiplexer;
+import com.badlogic.gdx.*;
 import com.badlogic.gdx.files.FileHandle;
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.Pixmap;
-import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.*;
 import com.badlogic.gdx.graphics.Texture.TextureFilter;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
@@ -17,36 +10,24 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.input.GestureDetector;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.scenes.scene2d.utils.ScissorStack;
-import com.badlogic.gdx.utils.Align;
-import com.badlogic.gdx.utils.Array;
-import com.badlogic.gdx.utils.Disposable;
-import com.badlogic.gdx.utils.Pool;
-import com.badlogic.gdx.utils.TimeUtils;
-import com.badlogic.gdx.utils.viewport.ExtendViewport;
-import com.badlogic.gdx.utils.viewport.FillViewport;
-import com.badlogic.gdx.utils.viewport.FitViewport;
-import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import com.badlogic.gdx.utils.viewport.StretchViewport;
-import com.badlogic.gdx.utils.viewport.Viewport;
-import com.engine.core.Engine;
-import com.engine.core.ErrorHandler;
-import com.engine.core.ErrorMenu;
-import com.engine.core.MoreUtils;
-import com.engine.core.Resources;
+import com.badlogic.gdx.utils.*;
+import com.badlogic.gdx.utils.viewport.*;
+import com.engine.core.*;
+import com.engine.core.inputs.GestureTranslator;
+import com.engine.core.inputs.DesktopInputTranslator;
 
 /** Root Engine framework class. It simplifies LibGdx and openGL so no need to
  * worry about boring stuff. */
-public abstract class GdxWrapper extends ApplicationAdapter {
+public abstract class GdxWrapper implements ApplicationListener {
     // main lib gdx
+    // TODO we could use simple Batch for flexibility. Maybe in the future SpriteBatch would not be enough?
     private SpriteBatch batch;
-    private CustomShapeRenderer g;
     private Viewport view, fixedView;
     private OrthographicCamera absoluteCamera, fixedCamera;
     private BitmapFont font;
@@ -54,7 +35,6 @@ public abstract class GdxWrapper extends ApplicationAdapter {
     private GlyphLayout layout;
     private Color systemColor;
     private final Vector3 coordTranslator = new Vector3();
-//    private static final int frameRate = 60;
 
     // Scissor
     private final Rectangle tmpScissorArea = new Rectangle();
@@ -62,11 +42,6 @@ public abstract class GdxWrapper extends ApplicationAdapter {
     private int scissorsEntry = 0;
 
     // draw settings.
-    // gerai sueina testams.
-    private float sr, sg, sb, sa = 1; // stroke colors
-    private float fr, fg, fb, fa = 1; // fill colors
-    private boolean isFill = true, isStroke = true;
-    private float strokeWeight = 1;
     private boolean isTint;
     private final Color forceTint = new Color(1,1,1,1); // balta.
     private boolean forceColorHasChanged = false; // TextureContaineriui.
@@ -74,24 +49,16 @@ public abstract class GdxWrapper extends ApplicationAdapter {
 
     //System.
     private long startTime; // start times to count for anything if needed... Used in millis method.
-//    private int width, height; // dydis pritaikius rezoliucija. Atsisakyta, del libgdx cameros.
     private float worldSizeX, worldSizeY; // default world matomo lango dydis.
-//    public boolean keyPressed, mousePressed;
-//    public int mouseButton, keyCode;
-//    private static Engine main; // nop keliam i engine.
     private static float worldSpeed = 1;
     private static final Array<Disposable> disposables = new Array<>();
     private final Array<PauseListener> pauseListeners = new Array<>();
 
     // mode settings
-    private int ellipseMode = Align.center, rectMode = Align.left;
-//    private float translateX, translateY;
-//    private float rotate;
     private int alignX = Align.left, alignY = Align.top;
 
     // distance shader del teksto. Tekstas daug geriau atrodo su juo.
     private DistanceFieldShader distanceFieldShader;
-//    private ShaderProgram distanceFieldShader;
     private float textSmoothing = 0.5f;
 
     protected GdxWrapper() {
@@ -105,15 +72,8 @@ public abstract class GdxWrapper extends ApplicationAdapter {
 
     /* su engine susije. tiesiog senesniam kodui. */
 
-//    /** prepares main instace */
-//    public static Engine initialize(StartListener list){
-//        return Engine.initialize(list);
-//    }
-
     /** Main programs instance. If it was not initialized then null. */
     public static Engine getInstance() {
-//        if (main == null) // turetu tik viena kart ikelt.
-//            main = new Engine();
         return Engine.getInstance();
     }
 
@@ -214,7 +174,7 @@ public abstract class GdxWrapper extends ApplicationAdapter {
         view.setWorldSize(worldSizeX, worldSizeY);
         fixedView.setWorldSize(worldSizeX, worldSizeY);
 //        view = new ScreenViewport(absoluteCamera);
-        InputMultiplexer e = new InputMultiplexer(new InputTranslator(this), new GestureDetector(new GestureTranslator(this)));
+        InputMultiplexer e = new InputMultiplexer(new DesktopInputTranslator(this), new GestureDetector(new GestureTranslator(this)));
         Gdx.input.setInputProcessor(e);
 
         // bandysim texto dydi keist pagal ekrano.
@@ -235,9 +195,9 @@ public abstract class GdxWrapper extends ApplicationAdapter {
 
         // nustatom matricas, piesimui reikalingus dalykus.
         batch = new SpriteBatch();
-        g = new CustomShapeRenderer(this);
+//        g = new CustomShapeRenderer(this);
         batch.setProjectionMatrix(absoluteCamera.combined);
-        g.setProjectionMatrix(absoluteCamera.combined);
+//        g.setProjectionMatrix(absoluteCamera.combined);
 
 //        Gdx.input.setCatchBackKey(true);
         Gdx.input.setCatchKey(Input.Keys.BACK, true);
@@ -518,11 +478,6 @@ public abstract class GdxWrapper extends ApplicationAdapter {
         return batch;
     }
 
-    /** Shape renderer used to draw lines, rects, ellipses etc. */
-    public CustomShapeRenderer getShapeRender() {
-        return g;
-    }
-
     /** Start clipping mask drawing. Usually simple shapes are used to draw clipping mask. Those shapes
      * will not be drawn. It will be used as clipping mask (pixels outside these mask will not be drawn if inside clipping is used).
      * To draw you drawing call {@link #startDrawWithClippingMask()} to begin drawing.
@@ -600,15 +555,6 @@ public abstract class GdxWrapper extends ApplicationAdapter {
         return false;
     }
 
-//    /** leis piest tik nurodyto staciakampio plote, kitur nepies */
-//    public void pushScissor(int x, int y, int width, int height) {
-//		y = this.height - y - height; // pavertimas is left top i left bottom corner.
-//        Gdx.gl20.glEnable(GL20.GL_SCISSOR_TEST);
-//        Gdx.gl20.glScissor(x, y, width, height);
-//        ScissorStack
-//        Rectangle e;
-//    }
-
     /** isjungs piesimo apribojimą */
     public void popScissor() {
         if (scissorsEntry <= 0){
@@ -621,7 +567,6 @@ public abstract class GdxWrapper extends ApplicationAdapter {
         batch.flush();
         scissorsEntry--;
         scissorPool.free(ScissorStack.popScissors());
-//        Gdx.gl20.glDisable(GL20.GL_SCISSOR_TEST);
     }
 
     @Override
@@ -665,37 +610,20 @@ public abstract class GdxWrapper extends ApplicationAdapter {
             e.dispose();
         }
         batch.dispose();
-        g.dispose();
         // Only if it was not in Resources.
         if (font != null && !Resources.containsFont(font)) { // du kart geriau nekviest.
             font.dispose();
         }
         Resources.dispose();
         Gdx.app.log("Engine", "System was disposed");
-//        System.out.println("System is cleared");
-//        Physics.dispose();
     }
 
     @Override
     public void resize(int width, int height) {
-//        System.out.println(width + ":" + height);
         Gdx.app.log("Engine", "Screen size is " + width + ":" + height);
         view.update(width, height, false);
         batch.setProjectionMatrix(absoluteCamera.combined);
-//        g.setProjectionMatrix(absoluteCamera.combined);
-        g.update();
-//        view.apply(false); // sito nereik, kadangi jis kvieciamas view.update metode.
-
-//        fixedCamera.position.set(worldSizeX/2, worldSizeY/2, 0);
         if (Resources.getPropertyInt("updateFixedCamera", 1) == 1){
-            // atnaujinam tik po viewport atnaujinimo.
-//            fixedCamera.viewportWidth = view.getWorldWidth();
-//            fixedCamera.viewportHeight = view.getWorldHeight();
-            // centruojam.
-//            fixedCamera.position.set(worldSizeX/2, worldSizeY/2, 0);
-//            fixedCamera.position.set
-//            fixedCamera.position.set(fixedCamera.viewportWidth/2, fixedCamera.viewportHeight/2, 0);
-//            fixedCamera.update();
             fixedView.update(width, height, false);
         }
     }
@@ -709,26 +637,13 @@ public abstract class GdxWrapper extends ApplicationAdapter {
 
     @Override
     public void resume() {
-        // reik atnaujint shapeRenderi.
-        // kadangi sis pameta savo projection.
-        g.update();
-
         for (int a = 0; a < pauseListeners.size; a++){
             pauseListeners.get(a).onResume();
         }
     }
 
-    private void fillReset() {
-        if (!isFill)
-            isFill = true;
-    }
-
-    private void strokeReset() {
-        if (!isStroke) {
-            isStroke = true;
-        }
-    }
-
+    // TODO this could be removed.
+    @Deprecated
     private float translateColor(int color) {
         if (color < 0)
             return 0;
@@ -737,165 +652,7 @@ public abstract class GdxWrapper extends ApplicationAdapter {
         return color / 255f;
     }
 
-    /** how thick should stroke line be. */
-    public void strokeWeight(float wight) {
-        strokeWeight = wight;
-//        half = strokeWeight / 2;
-    }
-
-    private void setFillAlpha(int al) {
-        if (al > 255) {
-            fa = 1;
-        } else if (al < 0) {
-            fa = 0;
-        } else {
-            fa = translateColor(al);
-        }
-    }
-
-    /** fill color. 0-255 or ARGB. */
-    public void fill(int color) {
-        if (color >= 0 && color <= 255) {
-            fill(color, color, color);
-        } else {
-            int a = color >> 24 & 0xFF;
-            int r = color >> 16 & 0xFF;
-            int g = color >> 8 & 0xFF;
-            int b = color & 0xFF;
-            fill(r, g, b);
-            setFillAlpha(a);
-        }
-    }
-
-    /** Disables any fill drawing. Fill color for text is still used. */
-    public void noFill() {
-        isFill = false;
-    }
-
-    @Deprecated
-    public void fill(int color, int alpha) {
-        fill(color);
-        setFillAlpha(alpha);
-    }
-
-    /** fill color. 0-255. a value is set to full. */
-    public void fill(int r, int g, int b) {
-        if (r < 0)
-            fr = 0;
-        else if (r > 255)
-            fr = 1;
-        else
-            fr = translateColor(r);
-        if (g < 0)
-            fg = 0;
-        else if (g > 255)
-            fg = 1;
-        else
-            fg = translateColor(g);
-        if (b < 0)
-            fb = 0;
-        else if (b > 255)
-            fb = 1;
-        else
-            fb = translateColor(b);
-        fillReset();
-        setFillAlpha(256);
-    }
-
-    /** fill color. 0-255. */
-    public void fill(int r, int g, int b, int a) {
-        fill(r, g, b);
-        setFillAlpha(a);
-    }
-
-    /** fill color. */
-    public void fill(Color color){
-        fr = color.r;
-        fg = color.g;
-        fb = color.b;
-        fa = color.a;
-        fillReset();
-    }
-
-    private void setStrokeAlpha(int al) {
-        if (al > 255) {
-            sa = 1;
-        } else if (al < 0) {
-            sa = 0;
-        } else {
-            sa = translateColor(al);
-        }
-    }
-
-    /** Set stroke color. 0-255 or ARGB. */
-    public void stroke(int color) {
-        if (color >= 0 && color <= 255) {
-            stroke(color, color, color);
-        } else {
-            int a = color >> 24 & 0xFF;
-            int r = color >> 16 & 0xFF;
-            int g = color >> 8 & 0xFF;
-            int b = color & 0xFF;
-            stroke(r, g, b);
-            setStrokeAlpha(a);
-        }
-    }
-
-    /** Removes any stroke drawing. */
-    public void noStroke() {
-        isStroke = false;
-    }
-
-//    public void stroke(int color, int alpha) {
-//        stroke(color);
-//        setStrokeAlpha(alpha);
-//    }
-
-    /** Set stroke color. 0-255. a value is set to full. */
-    public void stroke(int r, int g, int b) {
-        if (r < 0)
-            sr = 0;
-        else if (r > 255)
-            sr = 1;
-        else
-            sr = translateColor(r);
-        if (g < 0)
-            sg = 0;
-        else if (g > 255)
-            sg = 1;
-        else
-            sg = translateColor(g);
-        if (b < 0)
-            fb = 0;
-        else if (b > 255)
-            sb = 1;
-        else
-            sb = translateColor(b);
-        strokeReset();
-        setStrokeAlpha(256);
-    }
-
-    /** Set stroke color. 0-1. */
-    public void strokef(float r, float g, float b, float a){
-        stroke((int) r * 255, (int) g * 255, (int) b * 255, (int) a * 255);
-    }
-
-    /** Set stroke color. 0-255. */
-    public void stroke(int r, int g, int b, int a) {
-        stroke(r, g, b);
-        setStrokeAlpha(a);
-    }
-
-    /** Set stroke color */
-    public void stroke(Color color){
-        sr = color.r;
-        sg = color.g;
-        sb = color.b;
-        sa = color.a;
-        strokeReset();
-    }
-
-    /** Sets background. 0-255 or ARGB format. Force tint doesn't effect this. */
+    /** Sets background. 0-255 or ARGB format. Force tint doesn't afect this. */
     public void background(int color) {
         if (color >= 0 && color <= 255) {
             float c = translateColor(color);
@@ -909,301 +666,6 @@ public abstract class GdxWrapper extends ApplicationAdapter {
 
         }
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-    }
-
-    /** Draws rect in given point and size. */
-    public void rect(float x, float y, float w, float h) { // paprastas rect. be rounded corners
-//		y = this.height - y;
-//		y -= h;
-        if (rectMode == Align.center) {
-            x -= w / 2;
-            y -= h / 2;
-        }
-        batch.end();
-        if (isFill) {
-            g.begin(ShapeType.Filled);
-            if (fa < 1) {
-                Gdx.gl.glEnable(GL20.GL_BLEND);
-                Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-            }
-            g.setColor(fr * forceTint.r, fg * forceTint.g, fb * forceTint.b, fa * forceTint.a);
-//			g.rect(x, y, w, h);
-            g.rect(x, y, w, h);
-//			g.rectLine(x, y, x, y, w);W
-            g.end();
-        }
-        if (isStroke) {
-            g.begin(ShapeType.Filled);
-            if (sa < 1) {
-                Gdx.gl.glEnable(GL20.GL_BLEND);
-                Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-            }
-            g.setColor(sr * forceTint.r, sg * forceTint.g, sb * forceTint.b, sa * forceTint.a);
-            float half = strokeWeight / 2f;
-            g.rectLine(x - half, y, x + w + half, y, strokeWeight);
-            g.rectLine(x, y, x, y + h, strokeWeight);
-            g.rectLine(x + w, y, x + w, y + h, strokeWeight);
-            g.rectLine(x - half, y + h, x + w + half, y + h, strokeWeight);
-            g.end();
-        }
-        batch.begin();
-    }
-
-    /** Draw rect in given cords and size, rotates it by given degrees over origin point.  */
-    public void rect(float x, float y, float w, float h, float originX, float originY, float degrees) {
-//		y = this.height - y;
-//		y -= h;
-        if (rectMode == Align.center) {
-            x -= w / 2;
-            y -= h / 2;
-        }
-        batch.end();
-        if (isFill) {
-            g.begin(ShapeType.Filled);
-            if (fa < 1) {
-                Gdx.gl.glEnable(GL20.GL_BLEND);
-                Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-            }
-            g.setColor(fr * forceTint.r, fg * forceTint.g, fb * forceTint.b, fa * forceTint.a);
-//			g.rect(x, y, w, h);
-//			g.rect(x, y, translateX, translateY, w, h, 1, 1, rotateImage);
-            g.rect(x, y, originX, originY, w, h, 1, 1, degrees);
-//			g.rectLine(x, y, x, y, w);W
-            g.end();
-        }
-        if (isStroke) {
-            g.begin(ShapeType.Line);
-            if (sa < 1) {
-                Gdx.gl.glEnable(GL20.GL_BLEND);
-                Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-            }
-            Gdx.gl.glLineWidth(strokeWeight);
-            g.setColor(sr * forceTint.r, sg * forceTint.g, sb * forceTint.b, sa * forceTint.a);
-            g.rect(x, y, originX, originY, w, h, 1, 1, degrees);
-            g.end();
-        }
-        batch.begin();
-    }
-
-    /** Draws line and makes round endings. Use stroke to draw line. Fill has no effect.*/
-    public void line(float x1, float y1, float x2, float y2) {
-        line(x1, y1, x2, y2, true, true);
-    }
-
-    /** Draws line and makes round endings if specified. Use stroke to draw line. Fill has no effect.
-     * @param hasStart - round starting.
-     * @param hasEnd - round ending.*/
-    public void line(float x1, float y1, float x2, float y2, boolean hasStart, boolean hasEnd) {
-//		y1 = this.height - y1;
-//		y2 = this.height - y2
-        if (isStroke) {
-            batch.end();
-            g.begin(ShapeType.Filled);
-//			g.setProjectionMatrix(absoluteCamera.combined);
-            if (sa < 1) {
-                Gdx.gl.glEnable(GL20.GL_BLEND);
-                Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-            }
-            g.setColor(sr * forceTint.r, sg * forceTint.g, sb * forceTint.b, sa * forceTint.a);
-            float half = strokeWeight / 2f;
-            if (hasStart)
-                g.circle(x1, y1, half);
-            if (hasEnd)
-                g.circle(x2, y2, half);
-            g.rectLine(x1, y1, x2, y2, strokeWeight);
-            g.end();
-            batch.begin();
-        }
-    }
-
-    /*
-     * r1 - desine virsus
-     * r2 - kaire virsus
-     * r3 - kaire apacia
-     * r4 - desine apacia
-     * neveikia skirtingi kampai...
-     */
-    private void rect(float x, float y, float w, float h, float r1, float r2, float r3, float r4) {
-        if (rectMode == Align.center) {
-            x -= w / 2;
-            y -= h / 2;
-        }
-        batch.end();
-        float difv, difa;
-        difv = Math.max(r1, r2);
-        difa = Math.max(r3, r4);
-        float ny = y + difv;
-        float leny = h - difa * 2;
-        float difr, difl;
-        difr = Math.max(r1, r4);
-        difl = Math.max(r3, r2);
-        float nx = x + difr;
-        float len = w - difl * 2;
-        if (isFill) {
-            g.begin(ShapeType.Filled);
-            if (fa < 1) {
-                Gdx.gl.glEnable(GL20.GL_BLEND);
-                Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-            }
-            g.setColor(fr * forceTint.r, fg * forceTint.g, fb * forceTint.b, fa * forceTint.a);
-            g.arc(x + r1, y + r1, r1, 180, 90);
-            g.arc(x + w - r2, y + r2, r2, 270, 90);
-            g.arc(x + w - r3, y + h - r3, r3, 0, 90);
-            g.arc(x + r4, y + h - r4, r4, 90, 90);
-            // vidinis staciakampis, nuo sonu sumazintas
-            // vidinis staciakampis nuo virsaus ir apacios sumazintas.
-            g.rect(nx, ny, len, leny);
-            // kaire sonas
-            g.rect(x, ny, r1, leny);
-            // desine sonas
-            g.rect(x + w - r3, ny, r3, leny);
-            // virsus
-            g.rect(nx, y, len, r1);
-            // apacia
-            g.rect(nx, y + h - r4, len, r4);
-            g.end();
-        }
-        if (isStroke) { // neveikia skirtingi kampai....
-            g.begin(ShapeType.Filled);
-            if (sa < 1) {
-                Gdx.gl.glEnable(GL20.GL_BLEND);
-                Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-            }
-            g.setColor(sr * forceTint.r, sg * forceTint.g, sb * forceTint.b, sa * forceTint.a);
-            g.rectLine(x, ny, x, ny + leny, strokeWeight);
-            g.rectLine(x + w, ny, x + w, ny + leny, strokeWeight);
-            g.rectLine(nx, y, nx + len, y, strokeWeight);
-            g.rectLine(nx, y + h, nx + len, y + h, strokeWeight);
-            g.end();
-            g.begin(ShapeType.Line);
-            Gdx.gl.glLineWidth(strokeWeight);
-            g.arc(x + r1, y + r1, r1, 180, 90);
-            g.arc(x + w - r2, y + r2, r2, 270, 90);
-            g.arc(x + w - r3, y + h - r3, r3, 0, 90);
-            g.arc(x + r4, y + h - r4, r4, 90, 90);
-            g.end();
-        }
-        batch.begin();
-    }
-
-    /** Draws rect. Use fill to paint inside rect. Use stroke to draw rect. */
-    public void rect(float x, float y, float w, float h, float r) {
-        rect(x, y, w, h, r, r, r, r);
-    }
-
-    /** ARGB format. Sets a to full. */
-    public static int color(int r, int g, int b) {
-        if (r > 255)
-            r = 255;
-        else if (r < 0)
-            r = 0;
-        if (g > 255)
-            g = 255;
-        else if (g < 0)
-            g = 0;
-        if (b > 255)
-            b = 255;
-        else if (b < 0)
-            b = 0;
-        return 0xff000000 | (r << 16) | (g << 8) | b;
-    }
-
-    /** ARGB format */
-    public static int color(int r, int g, int b, int alpha) {
-        if (alpha > 255)
-            alpha = 255;
-        else if (alpha < 0)
-            alpha = 0;
-        if (r > 255)
-            r = 255;
-        else if (r < 0)
-            r = 0;
-        if (g > 255)
-            g = 255;
-        else if (g < 0)
-            g = 0;
-        if (b > 255)
-            b = 255;
-        else if (b < 0)
-            b = 0;
-        return (alpha << 24) | (r << 16) | (g << 8) | b;
-    }
-
-    /** Draws triangle. Use fill to fill triangle. Use stroke to draw triangle. */
-    public void triangle(float x1, float y1, float x2, float y2, float x3, float y3) {
-        batch.end();
-        if (isFill) {
-            g.begin(ShapeType.Filled);
-            if (fa < 1) {
-                Gdx.gl.glEnable(GL20.GL_BLEND);
-                Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-            }
-            g.setColor(fr * forceTint.r, fg * forceTint.g, fb * forceTint.b, fa * forceTint.a);
-            g.triangle(x1, y1, x2, y2, x3, y3);
-            g.end();
-        }
-        if (isStroke) {
-            g.begin(ShapeType.Line);
-            if (sa < 1) {
-                Gdx.gl.glEnable(GL20.GL_BLEND);
-                Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-            }
-            g.setColor(sr * forceTint.r, sg * forceTint.g, sb * forceTint.b, sa * forceTint.a);
-            Gdx.gl.glLineWidth(strokeWeight);
-            g.triangle(x1, y1, x2, y2, x3, y3);
-            g.end();
-        }
-        batch.begin();
-    }
-
-    /** Draws ellipse. Use fill to paint inside ellipse. Use stroke to draw ellipse. */
-    public void ellipse(float x, float y, float width, float height) {
-//		y = this.height - y;
-//		y -= height;
-        if (ellipseMode == Align.center) {
-            x -= width / 2;
-            y -= height / 2;
-        }
-        batch.end();
-        if (isFill) {
-            g.begin(ShapeType.Filled);
-            if (fa < 1) {
-                Gdx.gl.glEnable(GL20.GL_BLEND);
-                Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-            }
-            g.setColor(fr * forceTint.r, fg * forceTint.g, fb * forceTint.b, fa * forceTint.a);
-            g.ellipse(x, y, width, height);
-            g.end();
-        }
-        if (isStroke) {
-            g.begin(ShapeType.Line);
-            if (sa < 1) {
-                Gdx.gl.glEnable(GL20.GL_BLEND);
-                Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-            }
-            g.setColor(sr * forceTint.r, sg * forceTint.g, sb * forceTint.b, sa * forceTint.a);
-            Gdx.gl.glLineWidth(strokeWeight);
-            g.ellipse(x, y, width, height);
-            g.end();
-        }
-        batch.begin();
-    }
-
-    /** Draws curve. To draw curve stroke must be set. Fill has no effect. */
-    public void curve(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4) {
-        batch.end();
-        if (isStroke) {
-            g.begin(ShapeType.Line);
-            if (sa < 1) {
-                Gdx.gl.glEnable(GL20.GL_BLEND);
-                Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-            }
-            g.setColor(sr * forceTint.r, sg * forceTint.g, sb * forceTint.b, sa * forceTint.a);
-            Gdx.gl.glLineWidth(strokeWeight);
-            g.curve(x1, y1, x2, y2, x3, y3, x4, y4, 20);
-            g.end();
-        }
-        batch.begin();
     }
 
     /* tint settings */
@@ -1303,6 +765,11 @@ public abstract class GdxWrapper extends ApplicationAdapter {
     /** Draw text in specified coords. Uses fill color to specify text color. Use method {@link #fill(int)} before this method to change text color.
      * Text align won't kick in. It will be felt weak as bounds are set as same size as text size.*/
     public void text(String text, float x, float y) {
+        // TODO temporary fix. Black hard-coded color.
+        float fr = 0;
+        float fb = 0;
+        float fg = 0;
+        float fa = 1;
         // nustatom layet su fill spalva
         layout.setText(font, text, systemColor.set(fr * forceTint.r, fg * forceTint.g,
                 fb * forceTint.b, fa * forceTint.a), worldSizeX, Align.left, false);
@@ -1322,6 +789,12 @@ public abstract class GdxWrapper extends ApplicationAdapter {
      * Uses fill color to specify text color. Use method {@link #fill(int)} before this method to change text color.
      * Use {@link #textAlign(int, int)} to align text.*/
     public void text(String text, float x, float y, float width, float height, BitmapFont font) {
+        // TODO temporary fix. Black hard-coded color.
+        float fr = 0;
+        float fb = 0;
+        float fg = 0;
+        float fa = 1;
+
         try {
             layout.setText(font, text, systemColor.set(fr * forceTint.r, fg * forceTint.g,
                     fb * forceTint.b, fa * forceTint.a), width, alignX, true);
@@ -1372,6 +845,12 @@ public abstract class GdxWrapper extends ApplicationAdapter {
     /** text width. Wraps text in given width. After calling this method call {@link #textHeight()} to get text height.
      * Use {@link #textSize(float)} to set size of font and get accurate size of text. */
     public float textWidth(String text, float width, BitmapFont font) {
+        // TODO temporary fix. Black hard-coded color.
+        float fr = 0;
+        float fb = 0;
+        float fg = 0;
+        float fa = 1;
+
         layout.setText(font, text, systemColor.set(fr * forceTint.r, fg * forceTint.g,
                 fb * forceTint.b, fa * forceTint.a), width, alignX, true);
         return layout.width;
@@ -1402,36 +881,10 @@ public abstract class GdxWrapper extends ApplicationAdapter {
         alignY = modey;
     }
 
-//    public void imageMode(int mode) {
-//        imageMode = mode;
-//    }
-
-    public void rectMode(int mode) {
-        rectMode = mode;
-    }
-
-    public void ellipseMode(int mode) {
-        ellipseMode = mode;
-    }
-
     /** This program's time. Time starts when program starts and ends when program ends. */
     public int millis() {
         return (int) TimeUtils.timeSinceMillis(startTime);
     }
-
-//    /** terminates application. On IOS this should be avoided. */
-    // neveik.
-//    public void exit() { // ant ios gali neveikt. Kada nors gal patestuosim :D
-//        Gdx.app.exit();
-//    }
-
-//    public int getWidth() {
-//        return width;
-//    }
-//
-//    public int getHeight() {
-//        return height;
-//    }
 
     /** World size visible in screen. This is not pixel size! Use <code>Gdx.graphics.getWidth()</code>
      * for pixel size.*/
@@ -1467,27 +920,6 @@ public abstract class GdxWrapper extends ApplicationAdapter {
         return (getPreferredScreenHeight() - getScreenHeight())/2;
     }
 
-//    /** logical pixel width */
-//     public int getScreenPixelWidth(){
-//        return Gdx.graphics.getWidth();
-//    }
-//
-//    /** logical pixel height */
-//    public int getScreenPixelHeight(){
-//        return Gdx.graphics.getHeight();
-//    }
-
-//    /** translates origin image point. */
-//    public void translateOrigin(float x, float y) {
-//        translateX = x;
-//        translateY = y;
-//    }
-//
-//    /** rotates image. */
-//    public void rotateImage(float deg) {
-//        rotate = deg;
-//    }
-
 	/* Listeners */
 
     public abstract void draw();
@@ -1496,6 +928,7 @@ public abstract class GdxWrapper extends ApplicationAdapter {
 
     protected abstract void setup();
 
+    // TODO does it really needs those inputs?
     public boolean touchDown(float x, float y, int pointer, int button) {
         return false;
     }
@@ -1519,10 +952,6 @@ public abstract class GdxWrapper extends ApplicationAdapter {
     public boolean scrolled(float amountX, float amountY){
         return false;
     }
-
-//    public boolean onBackPress() {
-//        return false;
-//    }
 
     public boolean tap(float x, float y, int count, int button) {
         return false;

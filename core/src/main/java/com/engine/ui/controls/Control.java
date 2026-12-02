@@ -6,6 +6,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.engine.animations.Counter;
 import com.engine.core.Engine;
 import com.engine.core.MoreUtils;
+import com.engine.core.inputs.InputsInterceptor;
 import com.engine.ui.controls.Window.Position;
 import com.engine.ui.listeners.FocusListener;
 import com.engine.ui.listeners.inputListeners.FlingListener;
@@ -23,7 +24,7 @@ import com.engine.ui.listeners.inputListeners.TapListener;
 import com.engine.ui.listeners.inputListeners.TouchDownListener;
 import com.engine.ui.listeners.inputListeners.ZoomListener;
 
-public abstract class Control implements Inputs{
+public abstract class Control implements InputsInterceptor {
 	// main kintamieji
 //	protected final float r = Engine.getSize();
 	protected final Engine p = Engine.getInstance();

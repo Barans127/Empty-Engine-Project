@@ -3,14 +3,14 @@ package com.engine.animations;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.utils.Pool;
 import com.engine.core.MoreUtils;
-import com.engine.ui.controls.TopPainter;
-import com.engine.ui.listeners.MainDraw;
+import com.engine.core.EndOfFrameQueue;
+import com.engine.core.EndOfFrameTask;
 
 /**
  * increment or decrement counting in a period of time.
  */
 
-public class Counter implements MainDraw, Pool.Poolable{
+public class Counter implements EndOfFrameTask, Pool.Poolable{
     private float count, goal, step, start;
     private boolean isCounting, decrement;
     private CounterListener list;
@@ -21,7 +21,7 @@ public class Counter implements MainDraw, Pool.Poolable{
 
     public Counter(){}
 
-    /** @return if counter is counting or not. If it was removed from {@link TopPainter} lists then it will not be updated.
+    /** @return if counter is counting or not. If it was removed from {@link EndOfFrameQueue} lists then it will not be updated.
      * If that happens you can call {@link #resumeCount()} to resume counting. */
     public boolean isCounting(){
         return isCounting;
@@ -79,7 +79,7 @@ public class Counter implements MainDraw, Pool.Poolable{
         isCounting = true;
         if (!Gdx.graphics.isContinuousRendering())
             firstFrame = true;
-        TopPainter.addPaintOnTop(this);
+        EndOfFrameQueue.addPaintOnTop(this);
     }
 
     /** If counter was interrupted or stopped then call this method and counting will be resumed.
@@ -94,7 +94,7 @@ public class Counter implements MainDraw, Pool.Poolable{
         isCounting = true;
         if (!Gdx.graphics.isContinuousRendering())
             firstFrame = true;
-        TopPainter.addPaintOnTop(this);
+        EndOfFrameQueue.addPaintOnTop(this);
     }
 
     /** cancels current counting */
@@ -174,7 +174,7 @@ public class Counter implements MainDraw, Pool.Poolable{
     }
 
     @Override
-    public void draw() { // naudos nepiešimui.
+    public void tick() { // naudos nepiešimui.
         if (isCounting){
             float time;
             if (firstFrame){ // work around, when not continuous drawing, bug when animation jumps forward very fast.
@@ -202,12 +202,12 @@ public class Counter implements MainDraw, Pool.Poolable{
 //                informer.update(old, getCurrentValue());
             step(old, getCurrentValue());
         }else{
-            TopPainter.removeTopPaint(this);
+            EndOfFrameQueue.removeTopPaint(this);
         }
     }
 
     @Override
-    public boolean drop(int reason) {
+    public boolean shouldKeep(int reason) {
         if (isCounting){
             if (doNotDie)
                 return true;

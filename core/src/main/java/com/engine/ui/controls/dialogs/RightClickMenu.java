@@ -8,7 +8,7 @@ import com.engine.ui.controls.Window;
 import com.engine.ui.controls.views.ListView;
 import com.engine.ui.controls.views.Panel;
 import com.engine.ui.listeners.inputListeners.RightClickListener;
-import com.engine.root.GdxWrapper;
+import com.engine.core.root.GdxWrapper;
 
 /** Balloon pop up which can be called from Interface right click. Represents menu similar to the right click menus. */
 public class RightClickMenu extends PopMeniu implements RightClickListener{

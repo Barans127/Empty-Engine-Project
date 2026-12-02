@@ -7,7 +7,7 @@ import com.engine.ui.controls.Control;
 import com.engine.ui.controls.ScrollField;
 import com.engine.ui.controls.Window;
 import com.engine.ui.controls.widgets.Button;
-import com.engine.root.GdxWrapper;
+import com.engine.core.root.GdxWrapper;
 
 import java.util.List;
 

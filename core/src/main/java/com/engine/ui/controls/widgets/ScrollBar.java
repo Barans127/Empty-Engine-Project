@@ -5,7 +5,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.engine.ui.controls.Draggable;
-import com.engine.root.GdxWrapper;
+import com.engine.core.root.GdxWrapper;
 
 public class ScrollBar extends Draggable {
 	private boolean onGround, inBar;

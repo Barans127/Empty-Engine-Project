@@ -4,7 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Sound;
 import com.engine.core.Engine;
 import com.engine.core.MoreUtils;
-import com.engine.root.SoundController;
+import com.engine.core.root.SoundController;
 
 /** Sound instance frustum control unit. */
 public class SoundFrustumManager implements SoundFrustum {

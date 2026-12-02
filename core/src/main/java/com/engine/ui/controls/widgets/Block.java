@@ -8,9 +8,9 @@ import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.engine.ui.controls.Draggable;
 import com.engine.ui.controls.ControlHost;
 import com.engine.ui.controls.PanelHost;
-import com.engine.ui.controls.TopPainter;
+import com.engine.core.EndOfFrameQueue;
 import com.engine.ui.controls.Window;
-import com.engine.ui.listeners.MainDraw;
+import com.engine.core.EndOfFrameTask;
 
 public class Block extends Draggable {
     private Drawable background;
@@ -21,7 +21,7 @@ public class Block extends Draggable {
     private boolean originInMiddle;
     private int uniqueId; // leis nustatyt kokia kalade ir t.t.
 //    private Grid master;
-    private MainDraw drawer;
+    private EndOfFrameTask drawer;
 
     private boolean superSelect, allowSelect;
     private boolean justUpdate;
@@ -42,9 +42,9 @@ public class Block extends Draggable {
         uniqueId = style.uniqeId;
         duplicate = !style.allowDragging;
         isFixed = style.isFixedDuplicateDrawing;
-        drawer = new MainDraw() {
+        drawer = new EndOfFrameTask() {
             @Override
-            public void draw() {
+            public void tick() {
                 int positioning;
                 if (getPositioning() == Window.relativeView) {
 //                    int positioning = getPositioning() == Window.relativeView ? getController().getPositioning() : getPositioning();
@@ -82,7 +82,7 @@ public class Block extends Draggable {
             }
 
             @Override
-            public boolean drop(int reason) {
+            public boolean shouldKeep(int reason) {
                 return false;
             }
         };
@@ -202,7 +202,7 @@ public class Block extends Draggable {
             Vector2 pos = getPosition();
             dragX = pos.x;
             dragY = pos.y;
-            TopPainter.addPaintOnTop(drawer, isFixed);
+            EndOfFrameQueue.addPaintOnTop(drawer, isFixed);
         }
         if (allowSelect) {
             if (!superSelect) {
@@ -353,8 +353,8 @@ public class Block extends Draggable {
     @Override
     public void release() {
         super.release();
-        if (TopPainter.containsMainDraw(drawer))
-            TopPainter.removeTopPaint(drawer);
+        if (EndOfFrameQueue.containsMainDraw(drawer))
+            EndOfFrameQueue.removeTopPaint(drawer);
     }
 
 

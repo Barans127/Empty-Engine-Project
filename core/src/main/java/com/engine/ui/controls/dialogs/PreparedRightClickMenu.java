@@ -8,7 +8,7 @@ import com.engine.ui.controls.views.ListView;
 import com.engine.ui.controls.widgets.Button;
 import com.engine.ui.controls.widgets.SymbolButton;
 import com.engine.ui.listeners.ClickListener;
-import com.engine.root.GdxWrapper;
+import com.engine.core.root.GdxWrapper;
 
 /** class which makes easy to create right click menu as drop down list menu.
  * You can add text or some image and text. */

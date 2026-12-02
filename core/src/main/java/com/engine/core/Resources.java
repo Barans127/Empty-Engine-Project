@@ -16,8 +16,8 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 import com.engine.animations.spriter.SpriterDrawable;
-import com.engine.root.PropertiesReader;
-import com.engine.root.SoundController;
+import com.engine.core.root.PropertiesReader;
+import com.engine.core.root.SoundController;
 
 import java.util.ArrayList;
 import java.util.HashMap;

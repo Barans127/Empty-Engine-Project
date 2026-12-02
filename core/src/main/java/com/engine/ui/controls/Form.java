@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.engine.core.Engine;
+import com.engine.core.EndOfFrameQueue;
 import com.engine.jbconstructor.Template;
 
 /**
@@ -228,7 +229,7 @@ public abstract class Form implements Window {
         if (!success){ // jeigu pvz pop up jau yra pridetas arba nebuvo pasalintas, tai nieko nedaryt, nes niekas nesikeite.
             return;
         }
-        TopPainter.release(TopPainter.popupShowUpDrop); // kad nebugintu controles su toppaintais.
+        EndOfFrameQueue.release(EndOfFrameQueue.popupShowUpDrop); // kad nebugintu controles su toppaintais.
         int size = this.show.size;
         if (size > 0) {
             v.setAction(false);

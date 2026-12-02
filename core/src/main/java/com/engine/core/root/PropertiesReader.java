@@ -1,4 +1,4 @@
-package com.engine.root;
+package com.engine.core.root;
 
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.GdxRuntimeException;
